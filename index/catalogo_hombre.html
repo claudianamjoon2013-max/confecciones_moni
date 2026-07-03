@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo · Moda & Estilo</title>
+  <!-- Aquí vinculamos tu archivo CSS externo -->
+  <link rel="stylesheet" href="../css/catalogo.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="window.location.href='index.html'" style="cursor:pointer;">Moda &amp; Estilo</div>
+  
+  <nav class="nav-paginas">
+    <a href="index.html">Inicio</a>
+    <a href="catalogo.html">Mujer</a>
+      <a href="catalogo_nino.html">Niño</a>
+    <a href="catalogo_nina.html">Niña</a>
+  </nav>
+
+  <button id="btn-carrito" onclick="abrirCarrito()">
+    🛒 Carrito
+    <span id="carrito-count">0</span>
+  </button>
+</header>
+
+<nav class="nav-cats">
+  <button class="active" onclick="filtrarCategoria('todo', this)">Todo</button>
+  <button onclick="filtrarCategoria('camisa', this)">Camisas</button>
+  <button onclick="filtrarCategoria('boxer', this)">Boxer</button>
+</nav>
+
+<main>
+  <div class="seccion-titulo" id="titulo-seccion">Todos los productos</div>
+  <div class="productos-grid" id="productos-grid"></div>
+</main>
+
+<div id="overlay" onclick="cerrarModal(); cerrarCarrito();"></div>
+
+<div id="modal">
+  <div class="modal-box" id="modal-box">
+    <div class="galeria" id="galeria">
+      <div class="galeria-principal" id="foto-grande-contenedor">
+        <button class="galeria-nav prev" onclick="cambiarFoto(-1)">‹</button>
+        <img class="foto-grande" id="foto-grande" src="" alt="Producto">
+        <button class="galeria-nav next" onclick="cambiarFoto(+1)">›</button>
+      </div>
+      <div class="galeria-thumbs" id="galeria-thumbs"></div>
+    </div>
+
+    <div class="modal-info" id="modal-info">
+      <button class="modal-close" onclick="cerrarModal()">✕</button>
+      <div>
+        <div class="modal-cat" id="m-cat"></div>
+        <div class="modal-nombre" id="m-nombre"></div>
+      </div>
+      <div class="modal-rating">
+        <span class="estrellas" id="m-estrellas">★★★★★</span>
+        <span id="m-reviews"></span>
+      </div>
+      <div class="modal-precios">
+        <span class="modal-precio-actual" id="m-precio"></span>
+        <span class="modal-precio-antes" id="m-antes"></span>
+        <span class="modal-descuento-tag" id="m-tag" style="display:none;"></span>
+      </div>
+      <hr class="divisor" />
+      <div>
+        <div class="selector-titulo">Color: <span id="color-nombre">—</span></div>
+        <div class="colores-lista" id="colores-lista"></div>
+      </div>
+      <div>
+        <div class="selector-titulo">Talla: <span id="talla-sel">—</span></div>
+        <div class="tallas-lista" id="tallas-lista"></div>
+      </div>
+      <div class="modal-desc" id="m-desc"></div>
+      <hr class="divisor" />
+      <div class="cantidad-fila">
+        <div class="qty-control">
+          <button onclick="cambiarQty(-1)">−</button>
+          <div class="qty-num" id="qty-modal">1</div>
+          <button onclick="cambiarQty(+1)">+</button>
+        </div>
+        <button class="btn-agregar-modal" id="btn-agregar-modal" onclick="agregarDesdeModal()">
+          Agregar al carrito
+        </button>
+      </div>
+      <div class="modal-detalles">
+        <div class="detalle-row"><span class="icon">🚚</span> Envío gratis en pedidos mayores a $150.000</div>
+        <div class="detalle-row"><span class="icon">🔄</span> Devoluciones gratis en 30 días</div>
+        <div class="detalle-row"><span class="icon">🔒</span> Pago 100% seguro</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside id="drawer-carrito">
+  <div class="drawer-header">
+    <h3>🛒 Tu carrito</h3>
+    <button id="btn-cerrar-carrito" onclick="cerrarCarrito()">✕</button>
+  </div>
+  <div id="carrito-items"></div>
+  <div class="drawer-footer">
+    <div class="total-row">
+      <span class="total-label">Total</span>
+      <span class="total-valor" id="total-valor">$0</span>
+    </div>
+    <button class="btn-checkout" onclick="window.location.href='pago.html'">
+      Ir a pagar →
+    </button>
+  </div>
+</aside>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// BASE DE DATOS DE PRODUCTOS
+// ============================================================
+const productos = [
+  {
+    id: 1,
+    nombre: 'Boxer de Algodón',
+    categoria: 'boxer',
+    catLabel: 'Boxer',
+    fotos: [
+      { url: '../multimedia/boxer_hombre1.webp', fondo: '#FDEEF2', label: 'Vista frontal' },
+      { url: '../multimedia/boxer_hombre2.webp', fondo: '#FFF0F5', label: 'Detalle floral' },
+      { url: '../multimedia/boxer_hombre3.webp', fondo: '#FEF6E4', label: 'Tejido' }
+    ],
+    colores: [
+      { nombre: 'Rosa', hex: '#E8A0B4' },
+      { nombre: 'Lila', hex: '#C9A8E0' },
+      { nombre: 'Blanco', hex: '#F5F5F5' },
+      { nombre: 'Coral', hex: '#F08070' },
+    ],
+    tallas: [
+      { talla: 'XS' }, { talla: 'S' }, { talla: 'M' },
+      { talla: 'L' }, { talla: 'XL', agotada: true },
+    ],
+    precio: 89900,
+    precioAntes: 129900,
+    estrellas: 5,
+    reviews: 128,
+    desc: 'Vestido de gasa con estampado floral, manga corta y escote redondo. Tela fresca y liviana, perfecta para la temporada cálida. Cierre invisible en la espalda.',
+    badge: '-30%',
+    badgeTipo: '',
+  },
+  {
+    id: 2,
+    nombre: 'Boxer de Algodón',
+    categoria: 'boxer',
+    catLabel: 'Boxer',
+    fotos: [
+      { url: '../multimedia/boxer_hombre4.webp', fondo: '#EEF3FC', label: 'Vista frontal' },
+      { url: '../multimedia/boxer_hombre5.webp', fondo: '#E8F0FE', label: 'Parte Delantera' },
+      { url: '../multimedia/boxer_hombre6.webp', fondo: '#F0FBF0', label: 'Parte Trasera' }
+    ],
+    colores: [
+      { nombre: 'Azul noche', hex: '#5A7FC0' },
+      { nombre: 'Champagne', hex: '#E8D8B8' },
+      { nombre: 'Negro', hex: '#333333' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' }, { talla: 'XL' },
+    ],
+    precio: 68000,
+    precioAntes: null,
+    estrellas: 4,
+    reviews: 74,
+    desc: 'Blusa de satín con escote en V y manga larga. Caída fluida, ideal para combinar con jeans o pantalón de vestir. Lavado a mano recomendado.',
+    badge: 'Nuevo',
+    badgeTipo: 'nuevo',
+  },
+  {
+    id: 3,
+    nombre: 'Boxer de Algodón',
+    categoria: 'boxer',
+    catLabel: 'Boxer',
+    fotos: [
+      { url: '../multimedia/boxer_hombre7.webp', fondo: '#FFF8EC', label: 'Vista frontal' },
+      { url: '../multimedia/boxer_hombre8.webp', fondo: '#F0FBF0', label: 'Pantalón' },
+      { url: '../multimedia/boxer_hombre9.webp', fondo: '#F0FBF0', label: 'Pantalón' }
+    ],
+    colores: [
+      { nombre: 'Beige', hex: '#D4C5A9' },
+      { nombre: 'Verde menta', hex: '#A8D5BA' },
+      { nombre: 'Blanco', hex: '#F5F5F5' },
+    ],
+    tallas: [
+      { talla: 'XS', agotada: true }, { talla: 'S' }, { talla: 'M' },
+      { talla: 'L' }, { talla: 'XL' },
+    ],
+    precio: 145000,
+    precioAntes: 180000,
+    estrellas: 5,
+    reviews: 209,
+    desc: 'Conjunto de blusa y pantalón en lino 100%. Cintura elástica en el pantalón, corte recto. Transpirable y cómodo para todo el día. Confección artesanal colombiana.',
+    badge: '-20%',
+    badgeTipo: '',
+  },
+  {
+    id: 4,
+    nombre: 'Boxer de Licra',
+    categoria: 'boxer',
+    catLabel: 'Boxer',
+    fotos: [
+        { url: '../multimedia/boxer_hombre10.webp', fondo: '#FFF8EC', label: 'Vista frontal' },
+        { url: '../multimedia/boxer_hombre11.webp', fondo: '#F0FBF0', label: 'Pantalón' },
+        { url: '../multimedia/boxer_hombre12.webp', fondo: '#F0FBF0', label: 'Pantalón' }
+    ],
+    colores: [
+      { nombre: 'Lavanda', hex: '#C9A8E0' },
+      { nombre: 'Rosado', hex: '#F4A7B9' },
+      { nombre: 'Azul cielo', hex: '#90CAF9' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' }, { talla: 'XL' },
+    ],
+    precio: 95000,
+    precioAntes: null,
+    estrellas: 5,
+    reviews: 316,
+    desc: 'Pijama de dos piezas en satín importado. Pantalón recto con banda elástica y camisa de botones. Suave al tacto, temperatura regulada. Empaque regalo disponible.',
+    badge: 'Top ventas',
+    badgeTipo: 'nuevo',
+  },
+  {
+    id: 5,
+    nombre: 'Boxer de Licra',
+    categoria: 'boxer',
+    catLabel: 'Boxer',
+    fotos: [
+        { url: '../multimedia/boxer_hombre13.webp', fondo: '#FFF8EC', label: 'Vista frontal' },
+        { url: '../multimedia/boxer_hombre14.webp', fondo: '#F0FBF0', label: 'Pantalón' },
+        { url: '../multimedia/boxer_hombre15.webp', fondo: '#F0FBF0', label: 'Pantalón' }
+    ],
+    colores: [
+      { nombre: 'Terracota', hex: '#C06040' },
+      { nombre: 'Mostaza', hex: '#D4A520' },
+      { nombre: 'Verde oliva', hex: '#6B7C44' },
+    ],
+    tallas: [
+      { talla: 'XS' }, { talla: 'S' }, { talla: 'M' },
+      { talla: 'L' }, { talla: 'XL' }, { talla: 'XXL' },
+    ],
+    precio: 112000,
+    precioAntes: 149000,
+    estrellas: 4,
+    reviews: 87,
+    desc: 'Vestido midi con bordado floral en el escote y mangas abullonadas. Tela viscosa de alta calidad con caída perfecta. Largo hasta la pantorrilla, ideal para ocasiones especiales.',
+    badge: '-25%',
+    badgeTipo: '',
+  },
+  {
+    id: 6,
+    nombre: 'Camisa en Algodón',
+    categoria: 'camisa',
+    catLabel: 'Camisa',
+    fotos: [
+      { url: '../multimedia/camisa_hombre1.webp', fondo: '#FCE4EC', label: 'Vista frontal' },
+      { url: '../multimedia/camisa_hombre2.webp', fondo: '#FCE4EC', label: 'Vista frontal' }
+    ],
+    colores: [
+      { nombre: 'Negro', hex: '#333333' },
+      { nombre: 'Rosa nude', hex: '#E8B4B8' },
+      { nombre: 'Blanco', hex: '#F5F5F5' },
+      { nombre: 'Rojo', hex: '#C0392B' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' }, { talla: 'XL' },
+    ],
+    precio: 55000,
+    precioAntes: 72000,
+    estrellas: 5,
+    reviews: 441,
+    desc: 'Conjunto de brasier y calzón en modal suave. Sin costura visible, sin aros. El brasier tiene relleno desmontable. Lavado a máquina en ciclo delicado.',
+    badge: '-24%',
+    badgeTipo: '',
+  },
+  {
+    id: 7,
+    nombre: 'Camisa en Algodón',
+    categoria: 'camisa',
+    catLabel: 'Camisa',
+    fotos: [
+      { url: '../multimedia/camisa_hombre3.webp', fondo: '#E8F5E9', label: 'Vista frontal' },
+      { url: '../multimedia/camisa_hombre.webp', fondo: '#FCE4EC', label: 'Vista frontal' }
+    ],
+    colores: [
+      { nombre: 'Verde tropical', hex: '#4CAF50' },
+      { nombre: 'Naranja', hex: '#FF8C42' },
+      { nombre: 'Amarillo', hex: '#FFD54F' },
+    ],
+    tallas: [
+      { talla: 'XS' }, { talla: 'S' }, { talla: 'M' }, { talla: 'L' },
+    ],
+    precio: 42000,
+    precioAntes: null,
+    estrellas: 4,
+    reviews: 53,
+    desc: 'Blusa cropped con estampado tropical, manga sisa y nudo frontal. Tela jersey liviana 95% algodón. Combina perfecto con jeans de tiro alto o faldas midi.',
+    badge: 'Nuevo',
+    badgeTipo: 'nuevo',
+  },
+  {
+    id: 8,
+    nombre: 'Camisa en Algodón',
+    categoria: 'camisa',
+    catLabel: 'Camisa',
+    fotos: [
+      { url: '../multimedia/camisa_hombre5.webp', fondo: '#FFFDE7', label: 'Vista completa' },
+      { url: '../multimedia/camisa_hombre6.webp', fondo: '#FCE4EC', label: 'Vista frontal' }
+    ],
+    colores: [
+      { nombre: 'Amarillo', hex: '#FFD54F' },
+      { nombre: 'Celeste', hex: '#81D4FA' },
+      { nombre: 'Blanco', hex: '#FAFAFA' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' },
+      { talla: 'XL' }, { talla: 'XXL' },
+    ],
+    precio: 72000,
+    precioAntes: 89000,
+    estrellas: 5,
+    reviews: 195,
+    desc: 'Pijama de muselina con estampado de flores silvestres. Pantalón con cordón ajustable, camisa con botones nácar. Fresco para clima cálido, suave para toda la noche.',
+    badge: '-19%',
+    badgeTipo: '',
+  },
+  {
+    id: 9,
+    nombre: 'Camisa en Algodón',
+    categoria: 'camisa',
+    catLabel: 'Camisa',
+    fotos: [
+      { url: '../multimedia/camisa_hombre7.webp', fondo: '#FFFDE7', label: 'Vista completa' },
+      { url: '../multimedia/camisa_hombre8.webp', fondo: '#FCE4EC', label: 'Vista frontal' }
+    ],
+    colores: [
+      { nombre: 'Amarillo', hex: '#FFD54F' },
+      { nombre: 'Celeste', hex: '#81D4FA' },
+      { nombre: 'Blanco', hex: '#FAFAFA' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' },
+      { talla: 'XL' }, { talla: 'XXL' },
+    ],
+    precio: 72000,
+    precioAntes: 89000,
+    estrellas: 5,
+    reviews: 195,
+    desc: 'Pijama de muselina con estampado de flores silvestres. Pantalón con cordón ajustable, camisa con botones nácar. Fresco para clima cálido, suave para toda la noche.',
+    badge: '-19%',
+    badgeTipo: '',
+  },
+  {
+    id: 8,
+    nombre: 'Camisa en Algodón',
+    categoria: 'camisa',
+    catLabel: 'Camisa',
+    fotos: [
+      { url: '../multimedia/camisa_hombre9.webp', fondo: '#FFFDE7', label: 'Vista completa' },
+      { url: '../multimedia/camisa_hombre10.webp', fondo: '#FCE4EC', label: 'Vista frontal' }
+    ],
+    colores: [
+      { nombre: 'Amarillo', hex: '#FFD54F' },
+      { nombre: 'Celeste', hex: '#81D4FA' },
+      { nombre: 'Blanco', hex: '#FAFAFA' },
+    ],
+    tallas: [
+      { talla: 'S' }, { talla: 'M' }, { talla: 'L' },
+      { talla: 'XL' }, { talla: 'XXL' },
+    ],
+    precio: 72000,
+    precioAntes: 89000,
+    estrellas: 5,
+    reviews: 195,
+    desc: 'Pijama de muselina con estampado de flores silvestres. Pantalón con cordón ajustable, camisa con botones nácar. Fresco para clima cálido, suave para toda la noche.',
+    badge: '-19%',
+    badgeTipo: '',
+  }
+];
+
+let productoActual = null;  
+let fotoActual    = 0;      
+let colorActual   = null;   
+let tallaActual   = null;   
+let qtyModal      = 1;      
+
+// ✅ CORRECCIÓN 1: Cargar carrito desde localStorage
+let carrito = JSON.parse(localStorage.getItem('moni_carrito') || '[]');
+let idCounter = carrito.reduce((max, i) => Math.max(max, i.id), 0);
+
+// ✅ CORRECCIÓN 2: Función para guardar en localStorage
+function guardarCarritoLS() {
+  localStorage.setItem('moni_carrito', JSON.stringify(carrito));
+}
+
+function renderGrid(lista) {
+  const grid = document.getElementById('productos-grid');
+  grid.innerHTML = lista.map(p => {
+    const fondo = p.fotos[0].fondo;
+    const puntos = p.colores.slice(0, 4).map(c =>
+      `<div class="color-dot" style="background:${c.hex}" title="${c.nombre}"></div>`
+    ).join('');
+    const precioAntes = p.precioAntes
+      ? `<span class="precio-antes">$${p.precioAntes.toLocaleString('es-CO')}</span>`
+      : '';
+    return `
+      <div class="card" onclick="abrirProducto(${p.id})">
+        <div class="card-media" style="background:${fondo}">
+          <img class="foto-principal" src="${p.fotos[0].url}" alt="${p.nombre}">
+          <img class="foto-alt" src="${p.fotos[1]?.url || p.fotos[0].url}" alt="${p.nombre}">
+          ${p.badge ? `<div class="card-badge ${p.badgeTipo}">${p.badge}</div>` : ''}
+          <button class="card-hover-btn">Ver producto</button>
+        </div>
+        <div class="card-body">
+          <div class="card-cat">${p.catLabel}</div>
+          <div class="card-nombre">${p.nombre}</div>
+          <div class="card-colores">${puntos}</div>
+          <div class="card-precios">
+            <span class="precio-actual">$${p.precio.toLocaleString('es-CO')}</span>
+            ${precioAntes}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function filtrarCategoria(cat, btn) {
+  document.querySelectorAll('.nav-cats button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const lista = cat === 'todo' ? productos : productos.filter(p => p.categoria === cat);
+  renderGrid(lista);
+  const titulos = {
+    todo: 'Todos los productos', vestidos: 'Vestidos', blusas: 'Blusas',
+    conjuntos: 'Conjuntos', pijamas: 'Pijamas', 'ropa-interior': 'Ropa Interior',
+  };
+  document.getElementById('titulo-seccion').textContent = titulos[cat];
+}
+
+function abrirProducto(id) {
+  productoActual = productos.find(p => p.id === id);
+  fotoActual     = 0;
+  colorActual    = null;
+  tallaActual    = null;
+  qtyModal       = 1;
+
+  document.getElementById('m-cat').textContent     = productoActual.catLabel.toUpperCase();
+  document.getElementById('m-nombre').textContent  = productoActual.nombre;
+  document.getElementById('m-precio').textContent  = '$' + productoActual.precio.toLocaleString('es-CO');
+  document.getElementById('m-desc').textContent    = productoActual.desc;
+  document.getElementById('m-reviews').textContent = `(${productoActual.reviews} reseñas)`;
+  document.getElementById('qty-modal').textContent = '1';
+  document.getElementById('m-estrellas').textContent = '★'.repeat(productoActual.estrellas) + '☆'.repeat(5 - productoActual.estrellas);
+
+  if (productoActual.precioAntes) {
+    document.getElementById('m-antes').textContent   = '$' + productoActual.precioAntes.toLocaleString('es-CO');
+    document.getElementById('m-tag').style.display  = 'inline-block';
+    document.getElementById('m-tag').textContent    = productoActual.badge;
+  } else {
+    document.getElementById('m-antes').textContent  = '';
+    document.getElementById('m-tag').style.display = 'none';
+  }
+
+  document.getElementById('galeria').style.background = productoActual.fotos[0].fondo;
+  renderGaleria();
+  renderColores();
+  renderTallas();
+
+  document.getElementById('overlay').classList.add('visible');
+  document.getElementById('modal').classList.add('abierto');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderGaleria() {
+  const fotos = productoActual.fotos;
+  document.getElementById('foto-grande').src = fotos[fotoActual].url;
+  document.getElementById('galeria').style.background = fotos[fotoActual].fondo;
+  document.getElementById('galeria-thumbs').innerHTML = fotos.map((f, i) => `
+    <img class="thumb ${i === fotoActual ? 'activa' : ''}" src="${f.url}" onclick="seleccionarFoto(${i})" title="${f.label}" alt="${f.label}">
+  `).join('');
+}
+
+function seleccionarFoto(idx) {
+  if (idx === fotoActual) return;
+  const grande = document.getElementById('foto-grande');
+  grande.classList.add('saliendo');
+  setTimeout(() => {
+    fotoActual = idx;
+    grande.src = productoActual.fotos[fotoActual].url;
+    document.getElementById('galeria').style.background = productoActual.fotos[fotoActual].fondo;
+    grande.classList.remove('saliendo');
+    document.querySelectorAll('.thumb').forEach((t, i) => {
+      t.classList.toggle('activa', i === fotoActual);
+    });
+  }, 200); 
+}
+
+function cambiarFoto(delta) {
+  const total = productoActual.fotos.length;
+  const nuevo = (fotoActual + delta + total) % total;
+  seleccionarFoto(nuevo);
+}
+
+function renderColores() {
+  document.getElementById('color-nombre').textContent = '—';
+  document.getElementById('colores-lista').innerHTML = productoActual.colores.map((c, i) => `
+    <button class="color-btn" style="background:${c.hex}" title="${c.nombre}" onclick="seleccionarColor(${i})"></button>
+  `).join('');
+}
+
+function seleccionarColor(idx) {
+  colorActual = idx;
+  document.getElementById('color-nombre').textContent = productoActual.colores[idx].nombre;
+  document.querySelectorAll('.color-btn').forEach((b, i) => {
+    b.classList.toggle('seleccionado', i === idx);
+  });
+}
+
+function renderTallas() {
+  document.getElementById('talla-sel').textContent = '—';
+  document.getElementById('tallas-lista').innerHTML = productoActual.tallas.map((t, i) => `
+    <button class="talla-btn ${t.agotada ? 'agotada' : ''}" ${t.agotada ? 'disabled' : ''} onclick="seleccionarTalla(${i})">
+      ${t.talla}
+    </button>
+  `).join('');
+}
+
+function seleccionarTalla(idx) {
+  if (productoActual.tallas[idx].agotada) return;
+  tallaActual = idx;
+  document.getElementById('talla-sel').textContent = productoActual.tallas[idx].talla;
+  document.querySelectorAll('.talla-btn').forEach((b, i) => {
+    b.classList.toggle('seleccionada', i === idx);
+  });
+}
+
+function cambiarQty(delta) {
+  qtyModal = Math.max(1, Math.min(10, qtyModal + delta));
+  document.getElementById('qty-modal').textContent = qtyModal;
+}
+
+function agregarDesdeModal() {
+  if (colorActual === null) { mostrarToast('⚠️ Selecciona un color'); return; }
+  if (tallaActual === null) { mostrarToast('⚠️ Selecciona una talla'); return; }
+
+  const p = productoActual;
+  const color = p.colores[colorActual].nombre;
+  const talla = p.tallas[tallaActual].talla;
+  const clave = `${p.id}-${color}-${talla}`;
+  const existente = carrito.find(i => i.clave === clave);
+
+  if (existente) {
+    existente.cantidad += qtyModal;
+  } else {
+    carrito.push({
+      id: ++idCounter,
+      clave,
+      nombre: p.nombre,
+      url: p.fotos[0].url, 
+      fondo: p.fotos[0].fondo,
+      precio: p.precio,
+      meta: `${color} · Talla ${talla}`,
+      cantidad: qtyModal,
+    });
+  }
+  renderCarrito();
+  animarBadge();
+  mostrarToast(`✅ ${p.nombre} agregado (${qtyModal})`);
+  cerrarModal();
+}
+
+function cerrarModal() {
+  document.getElementById('modal').classList.remove('abierto');
+  document.getElementById('overlay').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+function renderCarrito() {
+  // ✅ CORRECCIÓN 3: Guardar en localStorage cada vez que se renderiza
+  guardarCarritoLS();
+  
+  const contenedor = document.getElementById('carrito-items');
+  const total = carrito.reduce((s, i) => s + i.precio * i.cantidad, 0);
+  document.getElementById('total-valor').textContent = '$' + total.toLocaleString('es-CO');
+  document.getElementById('carrito-count').textContent = carrito.reduce((s, i) => s + i.cantidad, 0);
+
+  if (carrito.length === 0) {
+    contenedor.innerHTML = `
+      <div class="carrito-vacio">
+        <div class="empty-icon">🛍️</div>
+        <p>Tu carrito está vacío.<br>¡Agrega productos para comenzar!</p>
+      </div>`;
+    return;
+  }
+  contenedor.innerHTML = carrito.map(item => `
+    <div class="carrito-item">
+      <div class="item-img" style="background:${item.fondo}">
+        <img src="${item.url}" alt="${item.nombre}" style="width:100%; height:100%; object-fit:cover; border-radius:6px;">
+      </div>
+      <div class="item-info">
+        <div class="item-nombre">${item.nombre}</div>
+        <div class="item-meta">${item.meta}</div>
+      </div>
+      <div class="item-qty">
+        <button class="qty-btn" onclick="cambiarCantidadCarrito(${item.id},-1)">−</button>
+        <span class="qty-num-c">${item.cantidad}</span>
+        <button class="qty-btn" onclick="cambiarCantidadCarrito(${item.id},+1)">+</button>
+      </div>
+      <span class="item-precio">$${(item.precio*item.cantidad).toLocaleString('es-CO')}</span>
+      <button class="item-remove" onclick="eliminarItem(${item.id})">🗑️</button>
+    </div>
+  `).join('');
+}
+
+function cambiarCantidadCarrito(id, delta) {
+  const idx = carrito.findIndex(i => i.id === id);
+  if (idx === -1) return;
+  carrito[idx].cantidad += delta;
+  if (carrito[idx].cantidad <= 0) carrito.splice(idx, 1);
+  renderCarrito();
+}
+
+function eliminarItem(id) {
+  carrito = carrito.filter(i => i.id !== id);
+  renderCarrito();
+}
+
+function abrirCarrito() {
+  document.getElementById('drawer-carrito').classList.add('abierto');
+  document.getElementById('overlay').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function cerrarCarrito() {
+  document.getElementById('drawer-carrito').classList.remove('abierto');
+  if (!document.getElementById('modal').classList.contains('abierto')) {
+    document.getElementById('overlay').classList.remove('visible');
+    document.body.style.overflow = '';
+  }
+}
+
+function animarBadge() {
+  const badge = document.getElementById('carrito-count');
+  badge.classList.remove('bounce');
+  void badge.offsetWidth;
+  badge.classList.add('bounce');
+}
+
+let toastTO;
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTO);
+  toastTO = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('modal').classList.contains('abierto')) cerrarModal();
+  else cerrarCarrito();
+});
+
+renderGrid(productos);
+renderCarrito();
+</script>
+</body>
+</html>

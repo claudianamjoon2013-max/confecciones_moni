@@ -1,0 +1,463 @@
+/* ══════════════════════════════════════════════════════════
+CONFECCIONES MONI — admin.css
+Panel de administración · Paleta Rosa & Azul (coherente con style.css)
+══════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap');
+
+:root {
+  --female:        #D4849A;
+  --female-light:  #F9EFF2;
+  --female-dark:   #B5607A;
+  --male:          #5A7FC0;
+  --male-light:    #EBF0FA;
+  --male-dark:     #3A5A9A;
+  --bg:            #F6F6F8;
+  --white:         #FFFFFF;
+  --text:          #1C1C28;
+  --text-soft:     #72728A;
+  --border:        #E4E4EE;
+  --success:       #2ECC71;
+  --danger:        #E74C3C;
+  --brand-grad:    linear-gradient(135deg, var(--female), var(--male));
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+/* ══════════════════════════════════════════
+PANTALLA DE LOGIN
+══════════════════════════════════════════ */
+.login-screen-wrapper {
+  position: fixed;
+  inset: 0;
+  background: var(--brand-grad);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 2000;
+}
+
+.login-admin-card {
+  background: var(--white);
+  padding: 2.75rem 2.5rem;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 20px 50px rgba(28, 28, 40, 0.25);
+  text-align: center;
+  animation: apareceSuave 0.5s ease;
+}
+
+.login-admin-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.login-admin-card > p {
+  color: var(--text-soft);
+  font-size: 0.9rem;
+  margin-bottom: 1.8rem;
+  line-height: 1.5;
+}
+
+.form-admin-group {
+  text-align: left;
+  margin-bottom: 1.1rem;
+}
+
+.form-admin-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+}
+
+.form-admin-group input,
+.form-admin-group select {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--bg);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.form-admin-group input:focus,
+.form-admin-group select:focus {
+  outline: none;
+  border-color: var(--male);
+  background: var(--white);
+}
+
+.btn-admin-submit {
+  width: 100%;
+  padding: 0.85rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--brand-grad);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-admin-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(90, 127, 192, 0.35);
+}
+
+.btn-admin-submit:active { transform: translateY(0); }
+
+/* ══════════════════════════════════════════
+LAYOUT GENERAL DEL PANEL
+══════════════════════════════════════════ */
+.admin-panel-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ── Sidebar ── */
+.sidebar-panel {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--text);
+  color: var(--white);
+  padding: 2rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand-panel h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.brand-panel p {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.55);
+  margin-top: 0.2rem;
+}
+
+.nav-menu-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.nav-item-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item-btn:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+}
+
+.nav-item-btn.active {
+  background: var(--brand-grad);
+  color: var(--white);
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(90, 127, 192, 0.35);
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 1.2rem;
+}
+
+.btn-panel-logout {
+  width: 100%;
+  padding: 0.65rem;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255,255,255,0.85);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-panel-logout:hover {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+}
+
+/* ── Contenido principal ── */
+.main-content {
+  flex: 1;
+  padding: 2.2rem 2.5rem;
+  overflow-y: auto;
+}
+
+.panel-section-block { animation: apareceSuave 0.4s ease; }
+
+.header-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.header-panel h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.header-panel p {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+  margin-top: 0.2rem;
+}
+
+.btn-panel-action {
+  padding: 0.7rem 1.3rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--brand-grad);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-panel-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(212, 132, 154, 0.35);
+}
+
+/* ── Tabla ── */
+.table-responsive-wrapper {
+  background: var(--white);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(28, 28, 40, 0.06);
+  overflow-x: auto;
+}
+
+.data-table-panel {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+.data-table-panel thead {
+  background: var(--male-light);
+}
+
+.data-table-panel th {
+  text-align: left;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--male-dark);
+  white-space: nowrap;
+}
+
+.data-table-panel td {
+  padding: 0.9rem 1.1rem;
+  font-size: 0.9rem;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.data-table-panel tbody tr {
+  transition: background 0.15s ease;
+}
+
+.data-table-panel tbody tr:hover {
+  background: var(--bg);
+}
+
+.data-table-panel select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+/* ══════════════════════════════════════════
+MODAL PRODUCTO
+══════════════════════════════════════════ */
+.modal-panel-container {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 28, 40, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3000;
+  padding: 1.5rem;
+}
+
+.modal-panel-card {
+  background: var(--white);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.25);
+  overflow: hidden;
+  animation: apareceSuave 0.3s ease;
+}
+
+.modal-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.3rem 1.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-panel-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.btn-modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-soft);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-modal-close:hover {
+  background: var(--danger);
+  color: var(--white);
+}
+
+.modal-panel-body {
+  padding: 1.6rem;
+}
+
+.modal-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  padding: 1.2rem 1.6rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.btn-panel-cancel {
+  padding: 0.65rem 1.3rem;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text-soft);
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-panel-cancel:hover { background: var(--bg); }
+
+.btn-panel-save {
+  padding: 0.65rem 1.5rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--brand-grad);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-panel-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(90, 127, 192, 0.35);
+}
+
+/* ══════════════════════════════════════════
+ANIMACIÓN
+══════════════════════════════════════════ */
+@keyframes apareceSuave {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ══════════════════════════════════════════
+RESPONSIVE
+══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .admin-panel-layout { flex-direction: column; }
+  .sidebar-panel {
+    width: 100%;
+    height: auto;
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.2rem;
+  }
+  .nav-menu-panel { flex-direction: row; }
+  .sidebar-footer { border-top: none; padding-top: 0; }
+  .main-content { padding: 1.3rem; }
+  .header-panel { flex-direction: column; align-items: flex-start; }
+}
